@@ -1,63 +1,63 @@
 // ============================================
-// BUNABOX COFFEE SHOP ORDER TRACKER
+// BUNABOX - COFFEE SHOP ORDER TRACKER
+// BeXpert Week One Project - JavaScript Fundamentals
+// Run with: node main.js
 // ============================================
 
-// ---------- SHOP DATA ----------
+// ---------- 1. DATA ----------
+
+// Shop information: an object with a nested object (hours)
 const shop = {
   name: "BunaBox",
+  location: "Addis Ababa",
   owner: "Hana",
-  location: {
-    city: "Addis Ababa",
-    area: "Bole",
-  },
   hours: {
     open: "07:00",
     close: "20:00",
   },
 };
 
-// ---------- ORDER DATA ----------
+// Customer orders: an array of objects.
+// "note" is optional, so only some orders have it.
 const orders = [
-  { id: 1, customer: "Abel",   item: "Coffee",    quantity: 2, pricePerItem: 80,  status: "Paid" },
-  { id: 2, customer: "Sara",   item: "Tea",       quantity: 1, pricePerItem: 40,  status: "Paid" },
-  { id: 3, customer: "Dawit",  item: "Sandwich",  quantity: 2, pricePerItem: 120, status: "Pending", note: "Extra cheese" },
-  { id: 4, customer: "Liya",   item: "Macchiato", quantity: 1, pricePerItem: 100, status: "Paid" },
-  { id: 5, customer: "Mahi",   item: "Juice",     quantity: 1, pricePerItem: 90,  status: "Paid", note: "No sugar" },
-  { id: 6, customer: "Nahom",  item: "Cake",      quantity: 2, pricePerItem: 70,  status: "Pending" },
-  // Extra challenge orders
-  { id: 7, customer: "Selam",  item: "Coffee",    quantity: 3, pricePerItem: 80,  status: "Paid" },
-  { id: 8, customer: "Yonas",  item: "Tea",       quantity: 2, pricePerItem: 40,  status: "Pending", note: "Takeaway" },
-  { id: 9, customer: "Hiwot",  item: "Sandwich",  quantity: 1, pricePerItem: 120, status: "Paid" },
+  { id: 1, customer: "Abel", item: "Coffee", quantity: 2, pricePerItem: 80, status: "Paid" },
+  { id: 2, customer: "Sara", item: "Tea", quantity: 1, pricePerItem: 40, status: "Paid" },
+  { id: 3, customer: "Dawit", item: "Sandwich", quantity: 2, pricePerItem: 120, status: "Pending", note: "Extra cheese" },
+  { id: 4, customer: "Liya", item: "Macchiato", quantity: 1, pricePerItem: 100, status: "Paid" },
+  { id: 5, customer: "Mahi", item: "Juice", quantity: 1, pricePerItem: 90, status: "Paid", note: "No sugar" },
+  { id: 6, customer: "Nahom", item: "Cake", quantity: 2, pricePerItem: 70, status: "Pending" },
+  // Extra challenge: three additional orders
+  { id: 7, customer: "Selam", item: "Tea", quantity: 3, pricePerItem: 40, status: "Paid" },
+  { id: 8, customer: "Yonas", item: "Coffee", quantity: 1, pricePerItem: 80, status: "Pending", note: "Takeaway" },
+  { id: 9, customer: "Hiwot", item: "Sandwich", quantity: 1, pricePerItem: 120, status: "Paid" },
 ];
 
-// ---------- QUICK CHECK (temporary) ----------
-// ---------- CORE FUNCTIONS ----------
+// ---------- 2. CORE FUNCTIONS ----------
 
-// Function declaration: total price of a single order
+// Function declaration: total price of one order
 function calculateOrderTotal(order) {
   return order.quantity * order.pricePerItem;
 }
 
 // Function expression with a default parameter
 const formatCurrency = function (amount, currency = "ETB") {
-  // toFixed() returns a STRING, so Number() converts it back.
-  // This also drops useless decimals: 750.00 -> 750
+  // toFixed() returns a string, Number() converts it back (drops useless decimals)
   return `${Number(amount.toFixed(2))} ${currency}`;
 };
 
-// Arrow functions: small, reusable checks
+// Arrow functions: small reusable checks
 const isPaid = (order) => order.status === "Paid";
 const isPending = (order) => order.status === "Pending";
 
 // Arrow function used as a reduce() callback
 const sumTotals = (sum, order) => sum + calculateOrderTotal(order);
 
-// Higher-order function: receives another function (callback) as an argument
+// Higher-order function: the second argument is a callback function
 function filterOrders(orderList, predicate) {
   return orderList.filter(predicate);
 }
 
-// Variables below only exist inside this function (function scope)
+// Variables declared inside the function only exist inside it (function scope)
 function getFinancialSummary(orderList) {
   const revenue = filterOrders(orderList, isPaid).reduce(sumTotals, 0);
   const outstanding = filterOrders(orderList, isPending).reduce(sumTotals, 0);
@@ -67,28 +67,15 @@ function getFinancialSummary(orderList) {
   return { revenue, outstanding, totalValue, average };
 }
 
-// ---------- QUICK CHECK (temporary) ----------
-const orderTotals = orders.map(calculateOrderTotal);
-console.log("Order totals:", orderTotals);
-console.log("Paid orders:", filterOrders(orders, isPaid).length);
-console.log("Pending orders:", filterOrders(orders, isPending).length);
+// ---------- 3. ANALYSIS FUNCTIONS ----------
 
-const summary = getFinancialSummary(orders);
-console.log("Revenue:", formatCurrency(summary.revenue));
-console.log("Outstanding:", formatCurrency(summary.outstanding));
-console.log("Total value:", formatCurrency(summary.totalValue));
-console.log("Average:", formatCurrency(summary.average));
-console.log("Other currency:", formatCurrency(5, "USD"));
-
-// ---------- ANALYSIS FUNCTIONS ----------
-
-// find(): returns the FIRST matching order, or undefined if none match
+// find(): returns the first matching order, or undefined when nothing matches
 const findOrderByCustomer = (orderList, customerName) =>
   orderList.find(
     (order) => order.customer.toLowerCase() === customerName.toLowerCase()
   );
 
-// Destructuring in the parameter: pulls `item` straight out of each order
+// Destructuring in the parameter list
 const filterByItem = (orderList, itemName) =>
   orderList.filter(({ item }) => item.toLowerCase() === itemName.toLowerCase());
 
@@ -104,7 +91,7 @@ function getCheapestOrder(orderList) {
   );
 }
 
-// Set removes duplicates; spread turns the Set back into an array
+// A Set keeps each value once; spread turns it back into an array
 const getUniqueItems = (orderList) => [
   ...new Set(orderList.map((order) => order.item)),
 ];
@@ -117,7 +104,7 @@ const countLargeOrders = (orderList) =>
 const getAdditionalRevenueIfAllPaid = (orderList) =>
   filterOrders(orderList, isPending).reduce(sumTotals, 0);
 
-// Logical operator: BOTH conditions must be true
+// Logical AND: both conditions must be true
 const isHighValuePending = (order) =>
   isPending(order) && calculateOrderTotal(order) >= 200;
 
@@ -142,53 +129,48 @@ function describeStatus(status) {
   }
 }
 
-// ---------- QUICK CHECK (temporary) ----------
-console.log(findOrderByCustomer(orders, "liya")?.item);
-console.log(getMostExpensiveOrder(orders).customer);
-console.log(getCheapestOrder(orders).customer);
-console.log(getUniqueItems(orders));
-console.log(countLargeOrders(orders));
-console.log(getAdditionalRevenueIfAllPaid(orders));
-console.log(Object.keys(groupByStatus(orders)));
+// ---------- 4. DISPLAY HELPERS ----------
+const LINE_WIDTH = 44;
+const COLUMN_WIDTHS = [8, 11, 12, 6, 8, 0];
 
-//part 4.2
-// ---------- REPORT HELPERS ----------
-const LINE_WIDTH = 50;
 const divider = (char = "-") => char.repeat(LINE_WIDTH);
-const center = (text) =>
+const centerText = (text) =>
   text.padStart(Math.floor((LINE_WIDTH + text.length) / 2));
-const labelValue = (label, value) => `${label.padEnd(24)}${value}`;
+const labelValue = (label, value) => `${label.padEnd(22)}${value}`;
 const formatOrderId = (id) => `#${String(id).padStart(3, "0")}`;
 
-function formatOrderRow(order) {
-  const { id, customer, item, quantity, status } = order; // destructuring
-  const total = calculateOrderTotal(order);
-  return (
-    formatOrderId(id).padEnd(7) +
-    customer.padEnd(10) +
-    item.padEnd(11) +
-    String(quantity).padStart(3) +
-    String(total).padStart(8) +
-    `   ${status}`
-  );
-}
+// Rest parameter: ...cells collects every argument into an array
+const formatTableRow = (...cells) =>
+  cells.map((cell, i) => String(cell).padEnd(COLUMN_WIDTHS[i])).join("");
 
-// Rest parameter: ...lines collects all extra arguments into an array
+// Rest parameter again: ...lines collects the extra arguments
 function printSection(title, ...lines) {
   console.log(`\n${title}`);
   console.log(divider());
   lines.forEach((line) => console.log(line));
 }
 
-function printCustomerSearch(customerName) {
-  const found = findOrderByCustomer(orders, customerName);
+function printOrdersTable(orderList) {
+  console.log("\nCUSTOMER ORDERS");
+  console.log(divider());
+  console.log(formatTableRow("Order", "Customer", "Item", "Qty", "Total", "Status"));
+  console.log(divider());
+
+  orderList.forEach((order) => {
+    const { id, customer, item, quantity, status } = order; // destructuring
+    console.log(
+      formatTableRow(formatOrderId(id), customer, item, quantity, calculateOrderTotal(order), status)
+    );
+  });
+
+  console.log(divider());
+}
+
+function printCustomerSearch(orderList, customerName) {
+  const found = findOrderByCustomer(orderList, customerName);
 
   if (!found) {
-    printSection(
-      "CUSTOMER SEARCH",
-      `Searching for: ${customerName}`,
-      "Result: no order found"
-    );
+    printSection("CUSTOMER SEARCH", `Searching for: ${customerName}`, "Result: no order found");
     return;
   }
 
@@ -200,13 +182,23 @@ function printCustomerSearch(customerName) {
     `Item: ${item}`,
     `Quantity: ${quantity}`,
     `Payment Status: ${status}`,
-    `Note: ${note?.trim() ?? "None"}`
+    `Note: ${note?.trim() ?? "None"}` // optional chaining + nullish fallback
   );
 }
 
-// ---------- MAIN REPORT ----------
+// Loop with for...of; optional chaining plus || fallback for missing notes
+function printOrderNotes(list) {
+  console.log("\nORDER NOTES");
+  console.log(divider());
+  for (const order of list) {
+    const noteText = order.note?.trim() || "-";
+    console.log(`${formatOrderId(order.id)} ${order.customer.padEnd(8)}${noteText}`);
+  }
+}
+
+// ---------- 5. MAIN REPORT ----------
 function printReport() {
-  const { name, owner, location: { city, area }, hours } = shop; // nested destructuring
+  const { name, owner, location, hours: { open, close } } = shop; // nested destructuring
   const stats = getFinancialSummary(orders);
   const paidCount = filterOrders(orders, isPaid).length;
   const pendingCount = filterOrders(orders, isPending).length;
@@ -216,25 +208,15 @@ function printReport() {
 
   // Header
   console.log(divider("="));
-  console.log(center(`${name.toUpperCase()} COFFEE SHOP`));
-  console.log(center("DAILY REPORT"));
+  console.log(centerText(`${name.toUpperCase()} COFFEE SHOP DAILY REPORT`));
   console.log(divider("="));
 
-  printSection(
-    "SHOP INFORMATION",
-    `Shop: ${name}`,
-    `Location: ${area}, ${city}`,
-    `Owner: ${owner}`,
-    `Hours: ${hours.open} - ${hours.close}`
-  );
+  console.log(`Shop: ${name}`);
+  console.log(`Location: ${location}`);
+  console.log(`Owner: ${owner}`);
+  console.log(`Hours: ${open} - ${close}`);
 
-  // Orders table (forEach loop)
-  console.log("\nCUSTOMER ORDERS");
-  console.log(divider());
-  console.log("Order  Customer  Item       Qty   Total   Status");
-  console.log(divider());
-  orders.forEach((order) => console.log(formatOrderRow(order)));
-  console.log(divider());
+  printOrdersTable(orders);
 
   printSection(
     "ORDER SUMMARY",
@@ -258,35 +240,29 @@ function printReport() {
     `Customer: ${mostExpensive.customer}`,
     `Item: ${mostExpensive.item}`,
     `Order Total: ${formatCurrency(calculateOrderTotal(mostExpensive))}`,
-    `Payment Status: ${mostExpensive.status} (${describeStatus(mostExpensive.status)})`
+    `Payment Status: ${mostExpensive.status}`
   );
 
   printSection(
     "CHEAPEST ORDER",
-    `${cheapest.customer}, ${cheapest.item}, ${formatCurrency(calculateOrderTotal(cheapest))}`
+    `Customer: ${cheapest.customer}`,
+    `Item: ${cheapest.item}`,
+    `Order Total: ${formatCurrency(calculateOrderTotal(cheapest))}`
   );
 
-  // Unique items (for...of loop)
-  console.log("\nUNIQUE ITEMS ORDERED");
-  console.log(divider());
-  for (const item of getUniqueItems(orders)) {
-    console.log(item);
-  }
+  printSection("UNIQUE ITEMS ORDERED", getUniqueItems(orders).join(", "));
 
-  // Optional chaining + falsy fallback
-  printSection(
-    "ORDER NOTES",
-    ...orders.map(
-      (order) =>
-        `${formatOrderId(order.id)} ${order.customer.padEnd(8)}${order.note?.trim() || "-"}`
-    )
-  );
+  printCustomerSearch(orders, "Liya");
+  printCustomerSearch(orders, "Zelalem"); // not found: demonstrates the "no match" path
+
+  // Extra sections
+  printOrderNotes(orders);
 
   printSection(
     "ORDERS BY PAYMENT STATUS",
     ...Object.entries(groupByStatus(orders)).map(
       ([status, list]) =>
-        `${status} (${list.length}): ${list.map((o) => o.customer).join(", ")}`
+        `${status} (${describeStatus(status)}) - ${list.length}: ${list.map((o) => o.customer).join(", ")}`
     )
   );
 
@@ -304,10 +280,7 @@ function printReport() {
       .map((o) => `${o.customer}: ${formatCurrency(calculateOrderTotal(o))}`)
   );
 
-  printCustomerSearch("Liya");
-  printCustomerSearch("Zelalem"); // not found -> demonstrates the else path
-
-  // let + if/else if/else
+  // let + if / else if / else
   let verdict;
   if (collectionRate >= 80) {
     verdict = "Excellent collection day.";
@@ -317,54 +290,24 @@ function printReport() {
     verdict = "Low collection, chase pending payments.";
   }
 
+  const orderWord = orders.length === 1 ? "order" : "orders"; // ternary
   printSection(
     "DAILY SUMMARY",
-    `${paidCount + pendingCount} orders, ${formatCurrency(stats.revenue)} collected (${collectionRate}%)`,
+    `${orders.length} ${orderWord} taken, ${paidCount} paid and ${pendingCount} pending.`,
+    `${formatCurrency(stats.revenue)} collected (${collectionRate}% of ${formatCurrency(stats.totalValue)}).`,
+    `${formatCurrency(stats.outstanding)} still outstanding.`,
     verdict
   );
 
   console.log(`\n${divider("=")}`);
-  console.log(center("END OF REPORT"));
+  console.log(centerText("END OF REPORT"));
   console.log(divider("="));
 }
 
-// ---------- TYPE CONVERSION & TRUTHINESS DEMO ----------
-function demonstrateTypeConversion() {
-  const priceFromText = "80"; // imagine this arrived as text from a form
-
-  console.log("\nCONCEPT DEMO: TYPE COERCION");
-  console.log(divider());
-  console.log(`"80" + 20 = ${priceFromText + 20}`); // + prefers string concatenation
-  console.log(`"80" * 2 = ${priceFromText * 2}`); // * forces a number
-  console.log(`Number("80") + 20 = ${Number(priceFromText) + 20}`); // explicit conversion
-  console.log(`Number("abc") = ${Number("abc")}`);
-  console.log(`"2" == 2 -> ${"2" == 2}, "2" === 2 -> ${"2" === 2}`);
-  console.log(`String(120) + "!" = ${String(120) + "!"}`);
-
-  console.log("\nCONCEPT DEMO: TRUTHY / FALSY");
-  console.log(divider());
-  [
-    ["0", 0],
-    ["empty string", ""],
-    ["null", null],
-    ["undefined", undefined],
-    ["NaN", NaN],
-    ["'0' (string)", "0"],
-  ].forEach(([label, value]) =>
-    console.log(`${label.padEnd(14)} -> ${value ? "truthy" : "falsy"}`)
-  );
-}
-
-// ---------- RUN ----------
-printReport();
-demonstrateTypeConversion();
-
-// part 5
-
-// ---------- EXTRA: DISCOUNTS ----------
+// ---------- 6. EXTRAS: DISCOUNTS, SPREAD, PROPERTY UPDATES ----------
 const DISCOUNT_ITEMS = ["Coffee", "Tea"];
 
-// Default parameter: percent falls back to 10 if not provided
+// Default parameter: percent falls back to 10
 const applyDiscount = (amount, percent = 10) => amount - (amount * percent) / 100;
 
 function printDiscountPreview(orderList, percent = 10, eligibleItems = DISCOUNT_ITEMS) {
@@ -388,7 +331,7 @@ function printDiscountPreview(orderList, percent = 10, eligibleItems = DISCOUNT_
   );
 }
 
-// ---------- EXTRA: SPREAD UPDATE (NO MUTATION) ----------
+// Spread creates a NEW object, the original order is not changed
 function demonstrateSpreadUpdate() {
   const original = orders[2]; // Dawit's pending order
   const updated = { ...original, status: "Paid", note: "Paid at counter" };
@@ -402,9 +345,8 @@ function demonstrateSpreadUpdate() {
   );
 }
 
-// ---------- ACCESSING AND UPDATING OBJECT PROPERTIES ----------
 function demonstratePropertyUpdates() {
-  // const stops reassignment of walkIn, not changes to its properties
+  // const blocks reassigning walkIn, but its properties can still change
   const walkIn = {
     id: 10,
     customer: "Kidist",
@@ -414,9 +356,9 @@ function demonstratePropertyUpdates() {
     status: "Pending",
   };
   walkIn.status = "Paid"; // dot notation update
-  walkIn["note"] = "Paid in cash"; // bracket notation: add a new property
+  walkIn["note"] = "Paid in cash"; // bracket notation adds a property
 
-  // Spread is a SHALLOW copy, so nested objects need their own spread
+  // Spread is a shallow copy, so the nested object needs its own spread
   const shopCopy = { ...shop, hours: { ...shop.hours } };
   shopCopy.hours.close = "21:00";
 
@@ -428,7 +370,7 @@ function demonstratePropertyUpdates() {
   );
 }
 
-// ---------- EXTRA: JSON REPORT ----------
+// ---------- 7. JSON ----------
 function buildJsonReport(orderList) {
   const { revenue, outstanding, totalValue, average } = getFinancialSummary(orderList);
   const mostExpensive = getMostExpensiveOrder(orderList);
@@ -465,7 +407,7 @@ function printJsonDemo() {
   console.log(divider());
   console.log(json);
 
-  const parsed = JSON.parse(json); // JSON string -> object again
+  const parsed = JSON.parse(json); // JSON string -> object
   const restoredOrders = JSON.parse(JSON.stringify(orders));
 
   let invalidJsonResult = "no error";
@@ -486,4 +428,42 @@ function printJsonDemo() {
     `One order as JSON: ${JSON.stringify(orders[2])}`,
     `Invalid JSON caught: ${invalidJsonResult}`
   );
-} 
+}
+
+// ---------- 8. TYPE COERCION AND TRUTHY / FALSY DEMO ----------
+function demonstrateTypeConversion() {
+  const priceFromText = "80"; // imagine this arrived as text
+
+  printSection(
+    "CONCEPT DEMO: TYPE COERCION",
+    `"80" + 20 = ${priceFromText + 20}`, // + prefers string concatenation
+    `"80" * 2 = ${priceFromText * 2}`, // * forces a number
+    `Number("80") + 20 = ${Number(priceFromText) + 20}`, // explicit conversion
+    `Number("abc") = ${Number("abc")}`,
+    `"2" == 2 -> ${"2" == 2}, "2" === 2 -> ${"2" === 2}`,
+    `String(120) + "!" = ${String(120) + "!"}`
+  );
+
+  const samples = [
+    ["0", 0],
+    ["empty string", ""],
+    ["null", null],
+    ["undefined", undefined],
+    ["NaN", NaN],
+    ["'0' (string)", "0"],
+  ];
+
+  printSection(
+    "CONCEPT DEMO: TRUTHY / FALSY",
+    ...samples.map(([label, value]) => `${label.padEnd(14)} -> ${value ? "truthy" : "falsy"}`)
+  );
+}
+
+// ---------- 9. RUN ----------
+printReport();
+printDiscountPreview(orders); // both defaults: 10% off Coffee and Tea
+printDiscountPreview(orders, 20, ["Cake"]); // overrides both defaults
+demonstrateSpreadUpdate();
+demonstratePropertyUpdates();
+printJsonDemo();
+demonstrateTypeConversion();
