@@ -31,7 +31,51 @@ const orders = [
 ];
 
 // ---------- QUICK CHECK (temporary) ----------
-console.log(shop.location.city);
-console.log(orders.length);
-console.log(orders[2].note);
-console.log(orders[0].note);
+// ---------- CORE FUNCTIONS ----------
+
+// Function declaration: total price of a single order
+function calculateOrderTotal(order) {
+  return order.quantity * order.pricePerItem;
+}
+
+// Function expression with a default parameter
+const formatCurrency = function (amount, currency = "ETB") {
+  // toFixed() returns a STRING, so Number() converts it back.
+  // This also drops useless decimals: 750.00 -> 750
+  return `${Number(amount.toFixed(2))} ${currency}`;
+};
+
+// Arrow functions: small, reusable checks
+const isPaid = (order) => order.status === "Paid";
+const isPending = (order) => order.status === "Pending";
+
+// Arrow function used as a reduce() callback
+const sumTotals = (sum, order) => sum + calculateOrderTotal(order);
+
+// Higher-order function: receives another function (callback) as an argument
+function filterOrders(orderList, predicate) {
+  return orderList.filter(predicate);
+}
+
+// Variables below only exist inside this function (function scope)
+function getFinancialSummary(orderList) {
+  const revenue = filterOrders(orderList, isPaid).reduce(sumTotals, 0);
+  const outstanding = filterOrders(orderList, isPending).reduce(sumTotals, 0);
+  const totalValue = revenue + outstanding;
+  const average = orderList.length > 0 ? totalValue / orderList.length : 0;
+
+  return { revenue, outstanding, totalValue, average };
+}
+
+// ---------- QUICK CHECK (temporary) ----------
+const orderTotals = orders.map(calculateOrderTotal);
+console.log("Order totals:", orderTotals);
+console.log("Paid orders:", filterOrders(orders, isPaid).length);
+console.log("Pending orders:", filterOrders(orders, isPending).length);
+
+const summary = getFinancialSummary(orders);
+console.log("Revenue:", formatCurrency(summary.revenue));
+console.log("Outstanding:", formatCurrency(summary.outstanding));
+console.log("Total value:", formatCurrency(summary.totalValue));
+console.log("Average:", formatCurrency(summary.average));
+console.log("Other currency:", formatCurrency(5, "USD"));
