@@ -358,3 +358,133 @@ function demonstrateTypeConversion() {
 // ---------- RUN ----------
 printReport();
 demonstrateTypeConversion();
+
+// part 5
+
+// ---------- EXTRA: DISCOUNTS ----------
+const DISCOUNT_ITEMS = ["Coffee", "Tea"];
+
+// Default parameter: percent falls back to 10 if not provided
+const applyDiscount = (amount, percent = 10) => amount - (amount * percent) / 100;
+
+function printDiscountPreview(orderList, percent = 10, eligibleItems = DISCOUNT_ITEMS) {
+  const eligible = orderList.filter(({ item }) => eligibleItems.includes(item));
+
+  const lines = eligible.map((order) => {
+    const original = calculateOrderTotal(order);
+    const discounted = applyDiscount(original, percent);
+    return `${formatOrderId(order.id)} ${order.customer.padEnd(8)}${order.item.padEnd(9)}${formatCurrency(original)} -> ${formatCurrency(discounted)}`;
+  });
+
+  const totalSavings = eligible.reduce((sum, order) => {
+    const original = calculateOrderTotal(order);
+    return sum + (original - applyDiscount(original, percent));
+  }, 0);
+
+  printSection(
+    `DISCOUNT PREVIEW (${percent}% off ${eligibleItems.join(", ")})`,
+    ...lines,
+    `Total savings: ${formatCurrency(totalSavings)}`
+  );
+}
+
+// ---------- EXTRA: SPREAD UPDATE (NO MUTATION) ----------
+function demonstrateSpreadUpdate() {
+  const original = orders[2]; // Dawit's pending order
+  const updated = { ...original, status: "Paid", note: "Paid at counter" };
+
+  printSection(
+    "SPREAD UPDATE (ORIGINAL UNCHANGED)",
+    `Original: ${original.customer} is ${original.status}`,
+    `Updated:  ${updated.customer} is ${updated.status}`,
+    `Original still: ${orders[2].status}`,
+    `Same object? ${original === updated}`
+  );
+}
+
+// ---------- ACCESSING AND UPDATING OBJECT PROPERTIES ----------
+function demonstratePropertyUpdates() {
+  // const stops reassignment of walkIn, not changes to its properties
+  const walkIn = {
+    id: 10,
+    customer: "Kidist",
+    item: "Juice",
+    quantity: 1,
+    pricePerItem: 90,
+    status: "Pending",
+  };
+  walkIn.status = "Paid"; // dot notation update
+  walkIn["note"] = "Paid in cash"; // bracket notation: add a new property
+
+  // Spread is a SHALLOW copy, so nested objects need their own spread
+  const shopCopy = { ...shop, hours: { ...shop.hours } };
+  shopCopy.hours.close = "21:00";
+
+  printSection(
+    "OBJECT PROPERTY UPDATES",
+    `Walk-in: ${walkIn.customer} is ${walkIn.status} (${walkIn.note})`,
+    `Copy closes at: ${shopCopy.hours.close}`,
+    `Original closes at: ${shop.hours.close}`
+  );
+}
+
+// ---------- EXTRA: JSON REPORT ----------
+function buildJsonReport(orderList) {
+  const { revenue, outstanding, totalValue, average } = getFinancialSummary(orderList);
+  const mostExpensive = getMostExpensiveOrder(orderList);
+
+  return {
+    shop,
+    orderStats: {
+      totalOrders: orderList.length,
+      paidOrders: filterOrders(orderList, isPaid).length,
+      pendingOrders: filterOrders(orderList, isPending).length,
+      ordersOverTwoItems: countLargeOrders(orderList),
+      uniqueItems: getUniqueItems(orderList),
+      mostExpensiveOrder: {
+        customer: mostExpensive.customer,
+        item: mostExpensive.item,
+        total: calculateOrderTotal(mostExpensive),
+      },
+    },
+    financials: {
+      revenue,
+      outstanding,
+      totalValue,
+      averageOrderValue: Number(average.toFixed(2)),
+      additionalRevenueIfAllPaid: getAdditionalRevenueIfAllPaid(orderList),
+    },
+  };
+}
+
+function printJsonDemo() {
+  const report = buildJsonReport(orders);
+  const json = JSON.stringify(report, null, 2); // object -> JSON string
+
+  console.log("\nJSON REPORT");
+  console.log(divider());
+  console.log(json);
+
+  const parsed = JSON.parse(json); // JSON string -> object again
+  const restoredOrders = JSON.parse(JSON.stringify(orders));
+
+  let invalidJsonResult = "no error";
+  try {
+    JSON.parse("{bad json}");
+  } catch (error) {
+    invalidJsonResult = error.name;
+  }
+
+  printSection(
+    "READING JSON BACK",
+    `typeof json: ${typeof json}`,
+    `typeof parsed: ${typeof parsed}`,
+    `Revenue from JSON: ${formatCurrency(parsed.financials.revenue)}`,
+    `Most expensive: ${parsed.orderStats.mostExpensiveOrder.customer}`,
+    `Unique items in JSON: ${parsed.orderStats.uniqueItems.length}`,
+    `Orders restored: ${restoredOrders.length}, same array? ${restoredOrders === orders}`,
+    `One order as JSON: ${JSON.stringify(orders[2])}`,
+    `Invalid JSON caught: ${invalidJsonResult}`
+  );
+}
+
