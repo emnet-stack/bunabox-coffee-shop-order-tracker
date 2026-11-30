@@ -486,5 +486,4 @@ function printJsonDemo() {
     `One order as JSON: ${JSON.stringify(orders[2])}`,
     `Invalid JSON caught: ${invalidJsonResult}`
   );
-}
-
+} 
