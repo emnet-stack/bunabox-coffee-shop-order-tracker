@@ -150,3 +150,211 @@ console.log(getUniqueItems(orders));
 console.log(countLargeOrders(orders));
 console.log(getAdditionalRevenueIfAllPaid(orders));
 console.log(Object.keys(groupByStatus(orders)));
+
+//part 4.2
+// ---------- REPORT HELPERS ----------
+const LINE_WIDTH = 50;
+const divider = (char = "-") => char.repeat(LINE_WIDTH);
+const center = (text) =>
+  text.padStart(Math.floor((LINE_WIDTH + text.length) / 2));
+const labelValue = (label, value) => `${label.padEnd(24)}${value}`;
+const formatOrderId = (id) => `#${String(id).padStart(3, "0")}`;
+
+function formatOrderRow(order) {
+  const { id, customer, item, quantity, status } = order; // destructuring
+  const total = calculateOrderTotal(order);
+  return (
+    formatOrderId(id).padEnd(7) +
+    customer.padEnd(10) +
+    item.padEnd(11) +
+    String(quantity).padStart(3) +
+    String(total).padStart(8) +
+    `   ${status}`
+  );
+}
+
+// Rest parameter: ...lines collects all extra arguments into an array
+function printSection(title, ...lines) {
+  console.log(`\n${title}`);
+  console.log(divider());
+  lines.forEach((line) => console.log(line));
+}
+
+function printCustomerSearch(customerName) {
+  const found = findOrderByCustomer(orders, customerName);
+
+  if (!found) {
+    printSection(
+      "CUSTOMER SEARCH",
+      `Searching for: ${customerName}`,
+      "Result: no order found"
+    );
+    return;
+  }
+
+  const { customer, item, quantity, status, note } = found;
+  printSection(
+    "CUSTOMER SEARCH",
+    `Searching for: ${customerName}`,
+    `Customer: ${customer}`,
+    `Item: ${item}`,
+    `Quantity: ${quantity}`,
+    `Payment Status: ${status}`,
+    `Note: ${note?.trim() ?? "None"}`
+  );
+}
+
+// ---------- MAIN REPORT ----------
+function printReport() {
+  const { name, owner, location: { city, area }, hours } = shop; // nested destructuring
+  const stats = getFinancialSummary(orders);
+  const paidCount = filterOrders(orders, isPaid).length;
+  const pendingCount = filterOrders(orders, isPending).length;
+  const mostExpensive = getMostExpensiveOrder(orders);
+  const cheapest = getCheapestOrder(orders);
+  const collectionRate = Math.round((stats.revenue / stats.totalValue) * 100);
+
+  // Header
+  console.log(divider("="));
+  console.log(center(`${name.toUpperCase()} COFFEE SHOP`));
+  console.log(center("DAILY REPORT"));
+  console.log(divider("="));
+
+  printSection(
+    "SHOP INFORMATION",
+    `Shop: ${name}`,
+    `Location: ${area}, ${city}`,
+    `Owner: ${owner}`,
+    `Hours: ${hours.open} - ${hours.close}`
+  );
+
+  // Orders table (forEach loop)
+  console.log("\nCUSTOMER ORDERS");
+  console.log(divider());
+  console.log("Order  Customer  Item       Qty   Total   Status");
+  console.log(divider());
+  orders.forEach((order) => console.log(formatOrderRow(order)));
+  console.log(divider());
+
+  printSection(
+    "ORDER SUMMARY",
+    labelValue("Total Orders:", orders.length),
+    labelValue("Paid Orders:", paidCount),
+    labelValue("Pending Orders:", pendingCount),
+    labelValue("Orders over 2 items:", countLargeOrders(orders))
+  );
+
+  printSection(
+    "FINANCIAL SUMMARY",
+    labelValue("Revenue Collected:", formatCurrency(stats.revenue)),
+    labelValue("Outstanding Amount:", formatCurrency(stats.outstanding)),
+    labelValue("Total Order Value:", formatCurrency(stats.totalValue)),
+    labelValue("Average Order Value:", formatCurrency(stats.average)),
+    labelValue("Extra if all paid:", formatCurrency(getAdditionalRevenueIfAllPaid(orders)))
+  );
+
+  printSection(
+    "MOST EXPENSIVE ORDER",
+    `Customer: ${mostExpensive.customer}`,
+    `Item: ${mostExpensive.item}`,
+    `Order Total: ${formatCurrency(calculateOrderTotal(mostExpensive))}`,
+    `Payment Status: ${mostExpensive.status} (${describeStatus(mostExpensive.status)})`
+  );
+
+  printSection(
+    "CHEAPEST ORDER",
+    `${cheapest.customer}, ${cheapest.item}, ${formatCurrency(calculateOrderTotal(cheapest))}`
+  );
+
+  // Unique items (for...of loop)
+  console.log("\nUNIQUE ITEMS ORDERED");
+  console.log(divider());
+  for (const item of getUniqueItems(orders)) {
+    console.log(item);
+  }
+
+  // Optional chaining + falsy fallback
+  printSection(
+    "ORDER NOTES",
+    ...orders.map(
+      (order) =>
+        `${formatOrderId(order.id)} ${order.customer.padEnd(8)}${order.note?.trim() || "-"}`
+    )
+  );
+
+  printSection(
+    "ORDERS BY PAYMENT STATUS",
+    ...Object.entries(groupByStatus(orders)).map(
+      ([status, list]) =>
+        `${status} (${list.length}): ${list.map((o) => o.customer).join(", ")}`
+    )
+  );
+
+  printSection(
+    "FILTER: COFFEE ORDERS",
+    ...filterByItem(orders, "coffee").map(
+      (o) => `${formatOrderId(o.id)} ${o.customer} x${o.quantity}`
+    )
+  );
+
+  printSection(
+    "FOLLOW UP (PENDING, 200+ ETB)",
+    ...orders
+      .filter(isHighValuePending)
+      .map((o) => `${o.customer}: ${formatCurrency(calculateOrderTotal(o))}`)
+  );
+
+  printCustomerSearch("Liya");
+  printCustomerSearch("Zelalem"); // not found -> demonstrates the else path
+
+  // let + if/else if/else
+  let verdict;
+  if (collectionRate >= 80) {
+    verdict = "Excellent collection day.";
+  } else if (collectionRate >= 50) {
+    verdict = "Decent day, follow up on pending payments.";
+  } else {
+    verdict = "Low collection, chase pending payments.";
+  }
+
+  printSection(
+    "DAILY SUMMARY",
+    `${paidCount + pendingCount} orders, ${formatCurrency(stats.revenue)} collected (${collectionRate}%)`,
+    verdict
+  );
+
+  console.log(`\n${divider("=")}`);
+  console.log(center("END OF REPORT"));
+  console.log(divider("="));
+}
+
+// ---------- TYPE CONVERSION & TRUTHINESS DEMO ----------
+function demonstrateTypeConversion() {
+  const priceFromText = "80"; // imagine this arrived as text from a form
+
+  console.log("\nCONCEPT DEMO: TYPE COERCION");
+  console.log(divider());
+  console.log(`"80" + 20 = ${priceFromText + 20}`); // + prefers string concatenation
+  console.log(`"80" * 2 = ${priceFromText * 2}`); // * forces a number
+  console.log(`Number("80") + 20 = ${Number(priceFromText) + 20}`); // explicit conversion
+  console.log(`Number("abc") = ${Number("abc")}`);
+  console.log(`"2" == 2 -> ${"2" == 2}, "2" === 2 -> ${"2" === 2}`);
+  console.log(`String(120) + "!" = ${String(120) + "!"}`);
+
+  console.log("\nCONCEPT DEMO: TRUTHY / FALSY");
+  console.log(divider());
+  [
+    ["0", 0],
+    ["empty string", ""],
+    ["null", null],
+    ["undefined", undefined],
+    ["NaN", NaN],
+    ["'0' (string)", "0"],
+  ].forEach(([label, value]) =>
+    console.log(`${label.padEnd(14)} -> ${value ? "truthy" : "falsy"}`)
+  );
+}
+
+// ---------- RUN ----------
+printReport();
+demonstrateTypeConversion();
