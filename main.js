@@ -79,3 +79,74 @@ console.log("Outstanding:", formatCurrency(summary.outstanding));
 console.log("Total value:", formatCurrency(summary.totalValue));
 console.log("Average:", formatCurrency(summary.average));
 console.log("Other currency:", formatCurrency(5, "USD"));
+
+// ---------- ANALYSIS FUNCTIONS ----------
+
+// find(): returns the FIRST matching order, or undefined if none match
+const findOrderByCustomer = (orderList, customerName) =>
+  orderList.find(
+    (order) => order.customer.toLowerCase() === customerName.toLowerCase()
+  );
+
+// Destructuring in the parameter: pulls `item` straight out of each order
+const filterByItem = (orderList, itemName) =>
+  orderList.filter(({ item }) => item.toLowerCase() === itemName.toLowerCase());
+
+function getMostExpensiveOrder(orderList) {
+  return orderList.reduce((highest, order) =>
+    calculateOrderTotal(order) > calculateOrderTotal(highest) ? order : highest
+  );
+}
+
+function getCheapestOrder(orderList) {
+  return orderList.reduce((lowest, order) =>
+    calculateOrderTotal(order) < calculateOrderTotal(lowest) ? order : lowest
+  );
+}
+
+// Set removes duplicates; spread turns the Set back into an array
+const getUniqueItems = (orderList) => [
+  ...new Set(orderList.map((order) => order.item)),
+];
+
+// Orders containing more than two items
+const countLargeOrders = (orderList) =>
+  orderList.filter((order) => order.quantity > 2).length;
+
+// Extra revenue if every pending order were paid
+const getAdditionalRevenueIfAllPaid = (orderList) =>
+  filterOrders(orderList, isPending).reduce(sumTotals, 0);
+
+// Logical operator: BOTH conditions must be true
+const isHighValuePending = (order) =>
+  isPending(order) && calculateOrderTotal(order) >= 200;
+
+// Group orders by payment status -> { Paid: [...], Pending: [...] }
+function groupByStatus(orderList) {
+  return orderList.reduce((groups, order) => {
+    const existing = groups[order.status] ?? [];
+    groups[order.status] = [...existing, order];
+    return groups;
+  }, {});
+}
+
+// switch statement
+function describeStatus(status) {
+  switch (status) {
+    case "Paid":
+      return "settled";
+    case "Pending":
+      return "awaiting payment";
+    default:
+      return "unknown status";
+  }
+}
+
+// ---------- QUICK CHECK (temporary) ----------
+console.log(findOrderByCustomer(orders, "liya")?.item);
+console.log(getMostExpensiveOrder(orders).customer);
+console.log(getCheapestOrder(orders).customer);
+console.log(getUniqueItems(orders));
+console.log(countLargeOrders(orders));
+console.log(getAdditionalRevenueIfAllPaid(orders));
+console.log(Object.keys(groupByStatus(orders)));
