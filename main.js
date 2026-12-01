@@ -1,43 +1,36 @@
-// ============================================
 // BUNABOX - COFFEE SHOP ORDER TRACKER
 // BeXpert Week One Project - JavaScript Fundamentals
-// Run with: node main.js
-// ============================================
 
-// ---------- 1. DATA ----------
-
-// Shop information: an object with a nested object (hours)
+// Shop information 
 const shop = {
   name: "BunaBox",
   location: "Addis Ababa",
   owner: "Hana",
   hours: {
-    open: "07:00",
+    open: "08:00",
     close: "20:00",
   },
 };
 
 // Customer orders: an array of objects.
-// "note" is optional, so only some orders have it.
 const orders = [
   { id: 1, customer: "Abel", item: "Coffee", quantity: 2, pricePerItem: 80, status: "Paid" },
   { id: 2, customer: "Sara", item: "Tea", quantity: 1, pricePerItem: 40, status: "Paid" },
-  { id: 3, customer: "Dawit", item: "Sandwich", quantity: 2, pricePerItem: 120, status: "Pending", note: "Extra cheese" },
+  { id: 3, customer: "Dawit", item: "Sandwich", quantity: 2, pricePerItem: 120, status: "Pending" },
   { id: 4, customer: "Liya", item: "Macchiato", quantity: 1, pricePerItem: 100, status: "Paid" },
-  { id: 5, customer: "Mahi", item: "Juice", quantity: 1, pricePerItem: 90, status: "Paid", note: "No sugar" },
+  { id: 5, customer: "Mahi", item: "Juice", quantity: 1, pricePerItem: 90, status: "Paid" },
   { id: 6, customer: "Nahom", item: "Cake", quantity: 2, pricePerItem: 70, status: "Pending" },
-  // Extra challenge: three additional orders
-  { id: 7, customer: "Selam", item: "Tea", quantity: 3, pricePerItem: 40, status: "Paid" },
-  { id: 8, customer: "Yonas", item: "Coffee", quantity: 1, pricePerItem: 80, status: "Pending", note: "Takeaway" },
-  { id: 9, customer: "Hiwot", item: "Sandwich", quantity: 1, pricePerItem: 120, status: "Paid" },
-];
+  // Extra orders for testing
+  { id: 7, customer: "Selam", item: "Juice", quantity: 2, pricePerItem: 90, status: "Paid" },
 
-// ---------- 2. CORE FUNCTIONS ----------
 
-// Function declaration: total price of one order
+//calcultion functions
+//total price of one order
 function calculateOrderTotal(order) {
   return order.quantity * order.pricePerItem;
 }
+//Let's calculate Dawit's order total using thisfunction
+//function calculateOrderTotal(Dawit) { return Dawit.quantity * Dawit.pricePerItem;}
 
 // Function expression with a default parameter
 const formatCurrency = function (amount, currency = "ETB") {
@@ -52,7 +45,7 @@ const isPending = (order) => order.status === "Pending";
 // Arrow function used as a reduce() callback
 const sumTotals = (sum, order) => sum + calculateOrderTotal(order);
 
-// Higher-order function: the second argument is a callback function
+// callback function for the paid and pending filters
 function filterOrders(orderList, predicate) {
   return orderList.filter(predicate);
 }
@@ -66,8 +59,6 @@ function getFinancialSummary(orderList) {
 
   return { revenue, outstanding, totalValue, average };
 }
-
-// ---------- 3. ANALYSIS FUNCTIONS ----------
 
 // find(): returns the first matching order, or undefined when nothing matches
 const findOrderByCustomer = (orderList, customerName) =>
@@ -96,7 +87,7 @@ const getUniqueItems = (orderList) => [
   ...new Set(orderList.map((order) => order.item)),
 ];
 
-// Orders containing more than two items
+// Orders more than two items
 const countLargeOrders = (orderList) =>
   orderList.filter((order) => order.quantity > 2).length;
 
@@ -196,7 +187,7 @@ function printOrderNotes(list) {
   }
 }
 
-// ---------- 5. MAIN REPORT ----------
+// REPORT
 function printReport() {
   const { name, owner, location, hours: { open, close } } = shop; // nested destructuring
   const stats = getFinancialSummary(orders);
@@ -304,7 +295,7 @@ function printReport() {
   console.log(divider("="));
 }
 
-// ---------- 6. EXTRAS: DISCOUNTS, SPREAD, PROPERTY UPDATES ----------
+// EXTRAS: DISCOUNTS, SPREAD, PROPERTY UPDATES 
 const DISCOUNT_ITEMS = ["Coffee", "Tea"];
 
 // Default parameter: percent falls back to 10
@@ -370,7 +361,7 @@ function demonstratePropertyUpdates() {
   );
 }
 
-// ---------- 7. JSON ----------
+// json
 function buildJsonReport(orderList) {
   const { revenue, outstanding, totalValue, average } = getFinancialSummary(orderList);
   const mostExpensive = getMostExpensiveOrder(orderList);
@@ -429,10 +420,9 @@ function printJsonDemo() {
     `Invalid JSON caught: ${invalidJsonResult}`
   );
 }
-
-// ---------- 8. TYPE COERCION AND TRUTHY / FALSY DEMO ----------
+// TRUTHY & FALSY DEMO 
 function demonstrateTypeConversion() {
-  const priceFromText = "80"; // imagine this arrived as text
+  const priceFromText = "80";
 
   printSection(
     "CONCEPT DEMO: TYPE COERCION",
@@ -459,10 +449,10 @@ function demonstrateTypeConversion() {
   );
 }
 
-// ---------- 9. RUN ----------
+
 printReport();
-printDiscountPreview(orders); // both defaults: 10% off Coffee and Tea
-printDiscountPreview(orders, 20, ["Cake"]); // overrides both defaults
+printDiscountPreview(orders); 
+printDiscountPreview(orders, 20, ["Cake"]); 
 demonstrateSpreadUpdate();
 demonstratePropertyUpdates();
 printJsonDemo();
